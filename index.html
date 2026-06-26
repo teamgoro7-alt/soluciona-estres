@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Auditoría de Estrés Crónico™ | GORO PRG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: #0a0a0a;
+      color: #fff;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    button { cursor: pointer; background: none; border: none; font-family: inherit; }
+    a { text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+    var A = '#22c55e', CB = '#111111', CD = '#1c1c1c', TB = '#1e1e1e';
+
+    var QUESTIONS = [
+      { pilar:0, num:1,  text:'¿Cómo describes tu sueño en los últimos 3 meses?', options:['Duermo bien y me levanto descansado','Duermo bien pero me levanto cansado','Me cuesta conciliar o me despierto por la noche','Duermo mal de forma habitual y el día empieza ya agotado','Tengo insomnio o me despierto a las 3-4am con el cerebro encendido'] },
+      { pilar:0, num:2,  text:'Al llegar a mitad de la tarde (16-18h), ¿cómo está tu energía?', options:['Sigo igual de activo que por la mañana','Noto bajón leve pero sigo funcionando','Bajón claro, necesito café o algo dulce','Me cuesta concentrarme, quiero parar','Estoy agotado, funciono en piloto automático'] },
+      { pilar:0, num:3,  text:'¿Cuánto tiempo tardas en “apagar” el cerebro por la noche?', options:['Me duermo en menos de 15 minutos','15-30 minutos, sin problema','30-60 minutos, la cabeza sigue activa','Más de una hora pensando en trabajo o pendientes','No consigo desconectar, o me quedo dormido por agotamiento puro'] },
+      { pilar:1, num:4,  text:'¿Cómo describes tu alimentación durante la semana laboral?', options:['Estructurada, como a horas fijas y con criterio','Bastante ordenada, aunque con algún descuido','Irregular — a veces bien, a veces no como o como cualquier cosa','Casi siempre improviso, no tengo estructura','Como muy mal o saltándome comidas por falta de tiempo'] },
+      { pilar:1, num:5,  text:'¿Cuánto dependes del café u otros estimulantes para funcionar?', options:['No los necesito, los tomo por placer','1-2 cafés al día, sin dependencia','3+ cafés al día, noto que sin ellos rindo menos','Necesito café para arrancar y para aguantar la tarde','Sin café o estimulantes no funciono, y aun así estoy cansado'] },
+      { pilar:1, num:6,  text:'Después de comer, ¿cómo te encuentras?', options:['Con energía, listo para seguir','Normal, sin cambios notables','Algo pesado o con somnolencia leve','Bajón claro de energía, me cuesta concentrarme','Necesito parar sí o sí, el bajón es consistente'] },
+      { pilar:2, num:7,  text:'¿Con qué frecuencia entrenas de forma estructurada?', options:['4+ veces por semana con consistencia','3 veces por semana regularmente','1-2 veces, con semanas que me salto','Entreno esporádicamente, sin estructura','No entreno o llevo más de un mes sin hacerlo'] },
+      { pilar:2, num:8,  text:'¿Cómo te sientes físicamente después de entrenar?', options:['Activado, con buena recuperación','Bien en general, aunque algo cansado','Más cansado de lo que debería para el esfuerzo','Me cuesta recuperarme entre sesiones','El entrenamiento me deja agotado días después, o lo evito por eso'] },
+      { pilar:2, num:9,  text:'En el último año, ¿cómo ha evolucionado tu composición corporal?', options:['Ha mejorado o se mantiene igual','Prácticamente igual, sin cambios notables','He ganado algo de grasa o perdido algo de músculo','Cambio claro: más grasa, menos tono, especialmente en abdomen','Me he deteriorado físicamente de forma evidente'] },
+      { pilar:3, num:10, text:'¿Cómo describes tu nivel de energía a lo largo del día?', options:['Estable de mañana a noche','Algún bajón puntual pero recupero bien','Picos y valles claros durante el día','Energía baja la mayor parte del día','Agotado de forma constante, funciono por inercia'] },
+      { pilar:3, num:11, text:'¿Con qué frecuencia tienes síntomas físicos asociados al estrés? (tensión, digestión, dolor de cabeza, irritabilidad)', options:['Raramente o nunca','Ocasionalmente, sin que afecte mi día','Varias veces por semana','Casi a diario','Es mi estado habitual'] },
+      { pilar:3, num:12, text:'¿Cómo está tu tolerancia al estrés comparada con hace 2-3 años?', options:['Igual o mejor','Algo menor, pero manejable','Claramente peor — cosas pequeñas me afectan más','Mi umbral ha bajado mucho, me desborda con facilidad','Siento que he perdido la capacidad de absorber presión'] },
+      { pilar:4, num:13, text:'¿Cómo terminas la mayoría de tus jornadas laborales?', options:['Con lo importante hecho y desconecto bien','Casi todo hecho, algún pendiente menor','Con sensación de no haber avanzado lo suficiente','Con la lista igual o más larga que por la mañana','Agotado y con la sensación de haber apagado fuegos todo el día'] },
+      { pilar:4, num:14, text:'¿Consigues desconectar del trabajo fuera del horario laboral?', options:['Sí, tengo límites claros','Mayormente sí, aunque pienso en cosas puntualmente','Me cuesta, el trabajo ocupa gran parte de mi cabeza','Casi nunca desconecto de verdad','El trabajo está siempre presente, incluso en vacaciones o fines de semana'] },
+      { pilar:4, num:15, text:'¿Cómo describirías tu carga mental diaria?', options:['Manejable, tengo claridad sobre mis prioridades','Algo elevada pero la gestiono','Alta, siento que hay demasiado en mi cabeza','Muy alta, me cuesta priorizar y ejecutar con claridad','Desbordante, vivo en modo reactivo permanente'] }
+    ];
+
+    var PN = ['Descanso','Nutrición','Entrenamiento','Hábitos y Biohacking','Planificación y Organización'];
+
+    var PD = [
+      { subject:'el descanso',       body:'Tus respuestas muestran que tu cuerpo no está recuperándose adecuadamente entre jornadas de trabajo. Esto provoca: menor energía disponible, peor concentración y toma de decisiones, mayor sensación de estrés acumulado, dependencia creciente de estimulantes.' },
+      { subject:'la nutrición', body:'Sin una base nutricional estructurada, tu cuerpo no tiene los sustratos para sostener el rendimiento cognitivo y físico que tu trabajo exige. Esto provoca: bajones de energía recurrentes, niebla mental post-comida, mayor cortisol basal, peor composición corporal.' },
+      { subject:'el entrenamiento',  body:'La falta de estímulo físico estructurado está deteriorando tu capacidad de gestionar el estrés a nivel fisiológico. Esto provoca: menor resiliencia hormonal, peor calidad del sueño, acumulación de tensión sin válvula de escape, deterioro progresivo de la composición corporal.' },
+      { subject:'los hábitos diarios', body:'Los pequeños patrones que repites cada día están amplificando tu carga de estrés en lugar de reducirla. Esto provoca: energía inestable a lo largo del día, mayor reactividad emocional, síntomas físicos crónicos de baja intensidad, sensación constante de estar al límite.' },
+      { subject:'la planificación', body:'La falta de estructura diaria está generando una carga mental innecesaria que agota tu sistema antes de que empiece el trabajo real. Esto provoca: sensación permanente de ir apagando fuegos, dificultad para desconectar al final del día, incapacidad para ejecutar en profundo, sensación de no llegar a todo aunque trabajes muchas horas.' }
+    ];
+
+    function stressLevel(s) {
+      if (s <= 25) return { label:'Bajo impacto',                      color:'#22c55e' };
+      if (s <= 50) return { label:'Estrés acumulado',             color:'#eab308' };
+      if (s <= 75) return { label:'Estrés afectando tu rendimiento', color:'#f97316' };
+      return             { label:'Estrés crónico severo',   color:'#ef4444' };
+    }
+
+    function barColor(v) {
+      if (v > 70)  return '#22c55e';
+      if (v >= 40) return '#eab308';
+      return '#ef4444';
+    }
+
+    function animateCount(el, target, duration, delay) {
+      if (!el) return;
+      setTimeout(function() {
+        var start = null;
+        function tick(ts) {
+          if (!start) start = ts;
+          var p = Math.min((ts - start) / duration, 1);
+          var e = 1 - Math.pow(1 - p, 3);
+          el.textContent = Math.round(e * target);
+          if (p < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      }, delay);
+    }
+
+    var answers = [];
+    var qIdx = 0;
+    var app = document.getElementById('app');
+
+    function mount(html, cb) {
+      app.innerHTML = html;
+      if (cb) cb();
+    }
+
+    /* ── INTRO ── */
+    function showIntro() {
+      mount(
+        '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:48px 20px;">' +
+          '<div style="width:100%;max-width:420px;text-align:center;">' +
+            '<p style="font-size:20px;font-weight:900;letter-spacing:.25em;text-transform:uppercase;color:' + A + ';margin-bottom:36px;">GORO PRG</p>' +
+            '<h1 style="font-size:clamp(36px,8vw,52px);font-weight:900;color:#fff;line-height:1;letter-spacing:-1.5px;margin-bottom:24px;">AUDITORÍA DE<br>ESTRÉS CRÓNICO™</h1>' +
+            '<div style="display:flex;align-items:center;gap:12px;margin-bottom:24px;padding:0 20px;">' +
+              '<div style="flex:1;height:1px;background-color:' + CD + ';"></div>' +
+              '<div style="width:6px;height:6px;border-radius:50%;background-color:' + A + ';"></div>' +
+              '<div style="flex:1;height:1px;background-color:' + CD + ';"></div>' +
+            '</div>' +
+            '<p style="font-size:clamp(15px,3.5vw,17px);color:#9a9a9a;line-height:1.65;margin-bottom:36px;padding:0 8px;">Descubre si el estrés está afectando tu energía, productividad y rendimiento sin que te des cuenta.</p>' +
+            '<div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:40px;font-size:13px;color:#555;">' +
+              '<span>3 minutos</span>' +
+              '<span style="width:1px;height:14px;background-color:#2a2a2a;"></span>' +
+              '<span>15 preguntas</span>' +
+              '<span style="width:1px;height:14px;background-color:#2a2a2a;"></span>' +
+              '<span>Gratuito</span>' +
+            '</div>' +
+            '<button id="btn-start" style="width:100%;padding:16px 32px;background-color:' + A + ';color:#000;font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;border:none;border-radius:3px;cursor:pointer;transition:filter .15s,transform .1s;">Comenzar auditoría →</button>' +
+            '<p style="margin-top:20px;font-size:11px;color:#333;">Confidencial · Sin registro · Sin presión</p>' +
+          '</div>' +
+        '</div>',
+        function() {
+          var btn = document.getElementById('btn-start');
+          btn.onmouseenter = function() { btn.style.filter = 'brightness(1.1)'; };
+          btn.onmouseleave = function() { btn.style.filter = ''; };
+          btn.onmousedown  = function() { btn.style.transform = 'scale(.98)'; };
+          btn.onmouseup    = function() { btn.style.transform = ''; };
+          btn.onclick = function() { answers = new Array(15).fill(null); qIdx = 0; showQuestion(); };
+        }
+      );
+    }
+
+    /* ── QUESTIONS ── */
+    function showQuestion() {
+      var q = QUESTIONS[qIdx];
+      var pct = ((qIdx + 1) / 15) * 100;
+
+      var optionsHTML = '';
+      for (var i = 0; i < q.options.length; i++) {
+        optionsHTML +=
+          '<button class="opt" data-i="' + i + '" style="width:100%;text-align:left;padding:14px 16px;background-color:' + CB + ';border:1px solid ' + CD + ';border-radius:4px;color:#d4d4d4;font-size:14px;font-weight:500;transition:background-color .12s,border-color .12s;cursor:pointer;margin-bottom:10px;">' +
+            '<span style="display:flex;align-items:flex-start;gap:12px;">' +
+              '<span style="flex-shrink:0;width:20px;height:20px;border-radius:50%;border:1px solid #444;color:#444;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;margin-top:1px;">' + String.fromCharCode(65 + i) + '</span>' +
+              '<span style="line-height:1.45;">' + q.options[i] + '</span>' +
+            '</span>' +
+          '</button>';
+      }
+
+      mount(
+        '<div style="min-height:100vh;display:flex;flex-direction:column;max-width:580px;margin:0 auto;padding:32px 20px 24px;">' +
+          '<div style="margin-bottom:40px;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
+              '<span style="font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:' + A + ';">' + PN[q.pilar] + '</span>' +
+              '<span style="font-size:11px;color:#555;font-weight:600;">' + (qIdx + 1) + ' / 15</span>' +
+            '</div>' +
+            '<div style="height:2px;border-radius:999px;background-color:' + CD + ';">' +
+              '<div id="pbar" style="height:100%;border-radius:999px;background-color:' + A + ';width:0;transition:width .4s ease-out;"></div>' +
+            '</div>' +
+          '</div>' +
+          '<div id="qbox" style="flex:1;display:flex;flex-direction:column;transition:opacity .3s ease,transform .3s ease;">' +
+            '<p style="font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#3a3a3a;margin-bottom:8px;">Pregunta ' + q.num + '</p>' +
+            '<h2 style="font-size:clamp(18px,4vw,22px);font-weight:700;color:#fff;line-height:1.4;margin-bottom:28px;">' + q.text + '</h2>' +
+            '<div style="display:flex;flex-direction:column;">' + optionsHTML + '</div>' +
+          '</div>' +
+          '<p style="text-align:center;font-size:11px;color:#2a2a2a;margin-top:24px;">Selecciona una opción para continuar</p>' +
+        '</div>',
+        function() {
+          requestAnimationFrame(function() {
+            requestAnimationFrame(function() {
+              var pb = document.getElementById('pbar');
+              if (pb) pb.style.width = pct + '%';
+            });
+          });
+
+          var busy = false;
+          var btns = document.querySelectorAll('.opt');
+          btns.forEach(function(btn) {
+            btn.onmouseenter = function() {
+              if (!btn.dataset.sel) { btn.style.backgroundColor = '#181818'; btn.style.borderColor = '#2c2c2c'; }
+            };
+            btn.onmouseleave = function() {
+              if (!btn.dataset.sel) { btn.style.backgroundColor = CB; btn.style.borderColor = CD; }
+            };
+            btn.onclick = function() {
+              if (busy) return;
+              busy = true;
+              var i = parseInt(btn.getAttribute('data-i'));
+              answers[qIdx] = i;
+              btns.forEach(function(b) { b.style.backgroundColor = CB; b.style.borderColor = CD; b.style.color = '#d4d4d4'; });
+              btn.style.backgroundColor = A; btn.style.borderColor = A; btn.style.color = '#000';
+              var qbox = document.getElementById('qbox');
+              qbox.style.opacity = '0'; qbox.style.transform = 'translateY(8px)';
+              setTimeout(function() {
+                qIdx++;
+                if (qIdx < 15) showQuestion(); else showResults();
+              }, 360);
+            };
+          });
+        }
+      );
+    }
+
+    /* ── RESULTS ── */
+    function showResults() {
+      var ps = [0,1,2,3,4].map(function(p) {
+        var pa = answers.filter(function(_, i) { return QUESTIONS[i].pilar === p; });
+        return (pa.reduce(function(a,b){ return a+b; }, 0) / 12) * 100;
+      });
+      var pr  = ps.map(function(s) { return Math.round(100 - s); });
+      var sg  = ps.reduce(function(a,b){ return a+b; }, 0) / 5;
+      var rg  = Math.round(100 - sg);
+      var ie  = Math.round(sg);
+      var lv  = stressLevel(ie);
+      var sorted = pr.map(function(r,i){ return {r:r,i:i}; }).sort(function(a,b){ return a.r-b.r; });
+      var w1  = sorted[0], w2 = sorted[1];
+      var R   = 72, C = 2 * Math.PI * R;
+
+      function card(content) {
+        return '<div style="background-color:' + CB + ';border:1px solid ' + CD + ';border-radius:8px;padding:clamp(20px,4vw,32px);margin-bottom:12px;">' + content + '</div>';
+      }
+      function lbl(txt) {
+        return '<p style="font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#555;margin-bottom:24px;">' + txt + '</p>';
+      }
+      function limitante(rank, rc, rbg, pi, rend) {
+        return '<div>' +
+          '<span style="display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;padding:5px 10px;border-radius:3px;background-color:' + rbg + ';color:' + rc + ';margin-bottom:10px;">' + rank + '</span>' +
+          '<h3 style="font-size:15px;font-weight:700;color:#fff;margin-bottom:4px;">' + PN[pi] + '</h3>' +
+          '<p style="font-size:12px;color:#444;margin-bottom:8px;">Rendimiento: <span style="font-weight:700;color:' + barColor(rend) + ';">' + rend + '%</span></p>' +
+          '<p style="font-size:14px;color:#aaa;line-height:1.7;"><strong style="color:#fff;">' + rank + ' es ' + PD[pi].subject + '.</strong> ' + PD[pi].body + '</p>' +
+        '</div>';
+      }
+
+      var pilarsHTML = '';
+      for (var i = 0; i < PN.length; i++) {
+        var v = pr[i], c = barColor(v);
+        pilarsHTML +=
+          '<div style="margin-bottom:' + (i < 4 ? '20px' : '0') + ';">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
+              '<span style="font-size:13px;font-weight:500;color:#ccc;">' + PN[i] + '</span>' +
+              '<span style="font-size:13px;font-weight:700;color:' + c + ';">' + v + '%</span>' +
+            '</div>' +
+            '<div style="height:10px;border-radius:999px;background-color:' + TB + ';overflow:hidden;">' +
+              '<div class="bfill" data-v="' + v + '" data-delay="' + (i*110) + '" style="height:100%;border-radius:999px;background-color:' + c + ';width:0;transition:width 1.3s cubic-bezier(.4,0,.2,1);"></div>' +
+            '</div>' +
+          '</div>';
+      }
+
+      var beneficios = [
+        'Tu energía fuera estable de 7am a 9pm sin depender del café',
+        'Volvieras a tomar decisiones con la claridad y velocidad de hace 3 años',
+        'Tu cuerpo mejorara físicamente mientras tu negocio sigue creciendo',
+        'Llegaras a casa con algo real que dar — presencia, energía, ganas',
+        'Volvieras a disfrutar lo que has construido en vez de solo aguantarlo'
+      ].map(function(b) {
+        return '<li style="display:flex;align-items:flex-start;gap:12px;font-size:14px;color:#c0c0c0;line-height:1.5;">' +
+          '<span style="width:22px;height:22px;border-radius:50%;background-color:' + A + '33;border:1px solid ' + A + '66;color:' + A + ';font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">✓</span>' +
+          '<span>' + b + '</span>' +
+        '</li>';
+      }).join('');
+
+      mount(
+        '<div style="background-color:#0a0a0a;min-height:100vh;">' +
+        '<div style="max-width:640px;margin:0 auto;padding:48px 16px 64px;">' +
+
+          '<div style="text-align:center;margin-bottom:36px;">' +
+            '<p style="font-size:10px;font-weight:700;letter-spacing:.35em;text-transform:uppercase;color:' + A + ';margin-bottom:8px;">GORO PRG</p>' +
+            '<h1 style="font-size:clamp(22px,5vw,28px);font-weight:900;color:#fff;">Tu Diagnóstico Personal</h1>' +
+          '</div>' +
+
+          card(
+            lbl('Índice de Estrés Crónico™') +
+            '<div style="display:flex;flex-direction:column;align-items:center;gap:24px;">' +
+              '<div style="position:relative;">' +
+                '<svg width="200" height="200" viewBox="0 0 200 200">' +
+                  '<circle cx="100" cy="100" r="' + R + '" fill="none" stroke="' + TB + '" stroke-width="13"/>' +
+                  '<circle id="garc" cx="100" cy="100" r="' + R + '" fill="none" stroke="' + lv.color + '" stroke-width="13" stroke-linecap="round" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '" transform="rotate(-90 100 100)" style="transition:stroke-dashoffset 1.8s cubic-bezier(.4,0,.2,1);"/>' +
+                '</svg>' +
+                '<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">' +
+                  '<span id="cnt-e" style="font-size:clamp(42px,10vw,52px);font-weight:900;color:#fff;line-height:1;">0</span>' +
+                  '<span style="font-size:16px;color:#555;font-weight:600;margin-top:2px;">%</span>' +
+                '</div>' +
+              '</div>' +
+              '<div style="text-align:center;">' +
+                '<span style="display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;padding:6px 12px;border-radius:4px;background-color:' + lv.color + '33;color:' + lv.color + ';margin-bottom:12px;">' +
+                  '<span style="width:8px;height:8px;border-radius:50%;background-color:' + lv.color + ';flex-shrink:0;"></span>' +
+                  lv.label +
+                '</span>' +
+                '<p style="font-size:14px;color:#aaa;line-height:1.65;">Tu índice de estrés crónico es del <strong style="color:#fff;">' + ie + '%</strong>. Este número refleja el impacto acumulado del estrés en tu rendimiento diario.</p>' +
+              '</div>' +
+            '</div>'
+          ) +
+
+          card(
+            lbl('Rendimiento Corporal Disponible') +
+            '<div style="display:flex;align-items:flex-end;gap:6px;margin-bottom:10px;">' +
+              '<span id="cnt-r" style="font-size:clamp(56px,14vw,72px);font-weight:900;line-height:1;color:' + A + ';">0</span>' +
+              '<span style="font-size:24px;color:#555;font-weight:700;margin-bottom:6px;">%</span>' +
+            '</div>' +
+            '<p style="font-size:14px;color:#aaa;line-height:1.65;">Tu cuerpo está funcionando actualmente al <strong style="color:#fff;">' + rg + '%</strong> de su capacidad potencial.</p>'
+          ) +
+
+          card(lbl('Diagnóstico por Pilares') + pilarsHTML) +
+
+          card(
+            lbl('Interpretación de Tu Diagnóstico') +
+            limitante('Tu principal limitante', '#ef4444', '#ef444433', w1.i, w1.r) +
+            '<div style="height:1px;background-color:' + CD + ';margin:24px 0;"></div>' +
+            limitante('Tu segundo limitante', '#f97316', '#f9731633', w2.i, w2.r)
+          ) +
+
+          '<div style="background-color:#0c0c0c;border:1px solid ' + A + '44;border-radius:8px;overflow:hidden;">' +
+            '<div style="border-bottom:1px solid #161616;padding:28px clamp(20px,4vw,32px) 24px;">' +
+              '<p style="font-size:11px;font-weight:700;letter-spacing:.25em;text-transform:uppercase;color:' + A + ';margin-bottom:12px;">Antes de que cierres esto</p>' +
+              '<p style="font-size:clamp(17px,4vw,20px);font-weight:800;color:#fff;line-height:1.35;">El verdadero problema del estrés es que te va matando silenciosamente.</p>' +
+            '</div>' +
+            '<div style="padding:24px clamp(20px,4vw,32px);border-bottom:1px solid #161616;">' +
+              '<div style="display:flex;flex-direction:column;gap:16px;font-size:15px;line-height:1.7;">' +
+                '<p style="color:#c0c0c0;">Un día cualquiera te paras a pensar cómo estabas hace unos meses, y te das cuenta de que ya no eres la misma persona. Te has deteriorado por completo.</p>' +
+                '<p style="color:#c0c0c0;">Tu yo de hace unos meses tenía más energía, más claridad, más capacidad de resolver problemas que tu yo de ahora.</p>' +
+                '<p style="color:#c0c0c0;">Has normalizado estar agotado. Has normalizado no poder conciliar un buen sueño. Has normalizado llegar a casa sin ganas de nada, o hablar mal a tu gente por estar irritado. Has normalizado dejar de salir porque tu trabajo te consume.</p>' +
+                '<p style="color:#fff;font-weight:700;padding:14px 16px;border-radius:4px;background-color:#161616;border-left:3px solid ' + A + ';">Y lo más jodido: has asumido que esto es el precio del éxito.</p>' +
+                '<p style="color:#c0c0c0;">No lo es. Es el precio de que tu cuerpo lleve demasiado tiempo desregulado a nivel hormonal.</p>' +
+                '<p style="color:#c0c0c0;">Y lo peor es que has construido una identidad de persona dura, resistente, que puede con todo. Y no pides ayuda cuando sabes que la necesitas.</p>' +
+                '<p style="color:#c0c0c0;">Cuando las hormonas y sistemas de tu cuerpo no están bien regulados —cortisol, testosterona, sistema dopaminérgico— tu cuerpo es incapaz de soportar el estrés que le das con tu trabajo. La buena noticia es que es un problema fisiológico, y se puede corregir.</p>' +
+              '</div>' +
+            '</div>' +
+            '<div style="padding:24px clamp(20px,4vw,32px);border-bottom:1px solid #161616;">' +
+              '<p style="font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#aaa;margin-bottom:16px;">¿Qué pasaría si en 90 días…</p>' +
+              '<ul style="display:flex;flex-direction:column;gap:12px;list-style:none;">' + beneficios + '</ul>' +
+            '</div>' +
+            '<div style="padding:24px clamp(20px,4vw,32px);">' +
+              '<a id="cta" href="https://links.goroprg.com/widget/booking/08g1x2nF4CCm3tJLCFVN" target="_blank" rel="noopener noreferrer" style="display:block;width:100%;padding:18px 24px;text-align:center;background-color:' + A + ';color:#000;font-size:14px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;border-radius:4px;margin-bottom:14px;transition:filter .15s,transform .1s;">Quiero ayuda para solucionar mi problema →</a>' +
+              '<p style="font-size:13px;text-align:center;color:#e0e0e0;line-height:1.65;">Goro personalmente analizará tu situación y te dirá con claridad si eres el perfil apto para trabajar 1a1 con él y solucionar tu problema, no desaproveches la oportunidad de poder hablar con un experto...</p>' +
+            '</div>' +
+          '</div>' +
+
+        '</div></div>',
+        function() {
+          window.scrollTo(0, 0);
+
+          setTimeout(function() {
+            var arc = document.getElementById('garc');
+            if (arc) arc.style.strokeDashoffset = C * (1 - ie / 100);
+          }, 450);
+
+          document.querySelectorAll('.bfill').forEach(function(b) {
+            setTimeout(function() { b.style.width = b.getAttribute('data-v') + '%'; }, +b.getAttribute('data-delay') + 150);
+          });
+
+          animateCount(document.getElementById('cnt-e'), ie, 1600, 300);
+          animateCount(document.getElementById('cnt-r'), rg, 1600, 600);
+
+          var cta = document.getElementById('cta');
+          if (cta) {
+            cta.onmouseenter = function() { cta.style.filter = 'brightness(1.12)'; };
+            cta.onmouseleave = function() { cta.style.filter = ''; };
+            cta.onmousedown  = function() { cta.style.transform = 'scale(.98)'; };
+            cta.onmouseup    = function() { cta.style.transform = ''; };
+          }
+        }
+      );
+    }
+
+    showIntro();
+  </script>
+</body>
+</html>
